@@ -86,3 +86,10 @@ setup() {
   run sudo -k -n -- /bin/echo b
   [ "$status" -eq 1 ]
 }
+
+@test "偽のバックエンド: stop --all は止めるセッションが 0 件でも 0（docs/interface.md）" {
+  echo '{"sessions":[]}' >"$BATS_TEST_TMPDIR/empty.json"
+  export FAKE_STATUS_JSON="$BATS_TEST_TMPDIR/empty.json"
+  run "$VERSTECK_TUI_BACKEND" stop --all
+  [ "$status" -eq 0 ]
+}
