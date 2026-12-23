@@ -1,4 +1,4 @@
-# セッションが 0 件のとき: セッションを止める → 注意書きと「ありません」→ メニューへ → Esc（終了）
+# セッションが 0 件のとき: セッションを止める → 注意書きと「ありません」→ Stop all / Back の選択 → Esc（メニューへ）
 Output docs/screens/stop-empty.gif
 Output docs/screens/stop-empty.txt
 Source docs/tapes/_settings.tape
