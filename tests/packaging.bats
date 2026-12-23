@@ -10,6 +10,17 @@ real_gum() {
   PATH=$REAL_PATH command -v gum
 }
 
+# README の <img src> と <source srcset> にある相対パスが、README の置き場から辿れることを確かめる
+assert_readme_images() {
+  local dir=$1 p n=0
+  while IFS= read -r p; do
+    [[ $p == *://* ]] && continue
+    n=$((n + 1))
+    [ -r "$dir/$p" ] || { echo "README が参照する画像が無い: $p"; return 1; }
+  done < <(grep -oE '(src|srcset)="[^"]+"' "$dir/README.md" | cut -d'"' -f2)
+  ((n > 0)) || { echo "README から画像のパスを拾えない"; return 1; }
+}
+
 @test "本物の gum format が Markdown を描ける" {
   local g
   g=$(real_gum) || skip "gum が無い"
@@ -36,6 +47,12 @@ real_gum() {
   [[ $output == versteck-remote-tui* ]]
 }
 
+@test "make install は README が参照する画像も同じ相対パスで置く" {
+  run make -s -C "$REPO_ROOT" install DESTDIR="$BATS_TEST_TMPDIR/root" PREFIX=/usr
+  [ "$status" -eq 0 ]
+  assert_readme_images "$BATS_TEST_TMPDIR/root/usr/share/doc/versteck-remote-tui"
+}
+
 @test "make dist は決まった名前の tar.gz と SHA256SUMS を作り、版を書き込む" {
   local d="$BATS_TEST_TMPDIR/dist"
   run make -s -C "$REPO_ROOT" dist VERSION=1.2.3 DIST_DIR="$d"
@@ -53,6 +70,7 @@ real_gum() {
   tar -xzf "$d/versteck-remote-tui-v1.2.3.tar.gz" -C "$BATS_TEST_TMPDIR/x"
   run "$BATS_TEST_TMPDIR/x/versteck-remote-tui-v1.2.3/bin/versteck-remote-tui" version
   [ "$output" = "versteck-remote-tui 1.2.3 (interface 1)" ]
+  assert_readme_images "$BATS_TEST_TMPDIR/x/versteck-remote-tui-v1.2.3"
 }
 
 @test "make dist は v 付きや semver でない VERSION を拒む" {
