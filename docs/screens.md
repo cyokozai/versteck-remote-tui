@@ -51,7 +51,7 @@
       │      │      │                         │     Esc ──────────────────────────┘
       │      │      │                         └ Back・Esc ──▶ [Menu]
       │      │      └── Stop session ──▶ [notice + choose]
-      │      │                                   │ 0 sessions ──▶ "No agent sessions are running." ──▶ [Menu]
+      │      │                                   │ 0 sessions: "No agent sessions are running.", choose Stop all / Back
       │      │                                   │ name・Stop all ──▶ [confirm]
       │      │                                   │     Yes ──▶ (stop) ──▶ "Stopped." ──▶ [Menu]
       │      │                                   │     No・Esc ──▶ "Nothing was stopped." ──▶ [Menu]
@@ -93,9 +93,9 @@
 | `Reload` / `Back`（覗く） | `Reload` | セッションの画面（取り直す） | peek |
 | `Reload` / `Back`（覗く） | `Back`・Esc | メニュー | peek（戻る） |
 | 止めるセッションの選択 | 名前・Enter | 確認（`Stop session "名前"?`） | stop-one |
-| 止めるセッションの選択 | `Stop all`・Enter | 確認（`Stop all N agent session(s)?`） | stop-all |
+| 止めるセッションの選択 | `Stop all`・Enter | 確認（`Stop all N agent session(s)?`。0 件なら `Stop all agent sessions anyway?`） | stop-all |
 | 止めるセッションの選択 | `Back`・Enter・Esc | メニュー | narrow-80（戻る） |
-| 止めるセッションの選択 | （セッションが 0 件） | `No agent sessions are running.`→ メニュー（選択は出ない） | stop-empty |
+| 止めるセッションの選択 | （セッションが 0 件） | `No agent sessions are running.`→ `Stop all` / `Back` の選択 | stop-empty |
 | 止める確認 | ← で `Yes`・Enter（または y） | 止める →`Stopped.` とバックエンドの出力 → メニュー | stop-one・stop-all |
 | 止める確認 | Enter（既定は `No`）・n・Esc | `Nothing was stopped.`→ メニュー | stop-one（Enter） |
 | 絞り方の選択 | `All`・`Failures only` | 監査ログ（pager） | audit |
@@ -328,7 +328,7 @@ Backend: /src/tests/fixtures/fake-backend
 
 #### 0 件
 
-セッションが無いときは、選択を出さずにメニューへ戻ります。
+セッションが無いときは、無いと伝えたうえで `Stop all` と `Back` の選択を出します。`Stop all` を選ぶと確認へ進み、`Back` か Esc でメニューへ戻ります。この確認は、最後の 2 行が `status lists no sessions.` と `Stop all agent sessions anyway?` になります。録画は確認の手前までなので、この 2 行はコード（`stop.sh`）から読んだものです。
 
 ```text
 > versteck-remote-tui
@@ -338,15 +338,9 @@ Backend: /src/tests/fixtures/fake-backend
 │ (see Kill switches).                                               │
 └────────────────────────────────────────────────────────────────────┘
 No agent sessions are running.
-versteck-remote-tui 0.0.0-dev | auth: no sudo
-Backend: /src/tests/fixtures/fake-backend
-> Status
-  Peek session
-  Stop session
-  Audit log
-  Kill switches
-  Drop to shell
-  Quit
+Choose a session to stop
+> Stop all
+  Back
 
 
 ←↓↑→ navigate • enter submit
