@@ -91,7 +91,8 @@ EOF
   gum_answers "Quit"
   run vrt_main
   [ "$status" -eq 0 ]
-  grep '^gum \[choose\]' "$FAKE_LOG_DIR/gum.log" | head -1 | grep -q "auth: no sudo"
+  # 見出しは複数行（ロゴの下に版の行）なので、記録の行の位置には頼らない
+  [[ "$(gum_log)" == *"| auth: no sudo"$'\n'"Backend: "* ]]
 }
 
 @test "メニュー: 6 つの画面を並べ、Ansible の再実行と PR の一覧は無い" {
