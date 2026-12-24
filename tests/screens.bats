@@ -229,3 +229,26 @@ EOF
   [ "$n" -eq "$(printf '%s
 ' "$lines" | wc -l)" ]
 }
+
+@test "覗く: Back という名前のセッションは一覧に出さず、弾いた件数に数える" {
+  echo '{"sessions":[{"name":"Back"},{"name":"claude-1"}]}' >"$BATS_TEST_TMPDIR/reserved.json"
+  export FAKE_STATUS_JSON="$BATS_TEST_TMPDIR/reserved.json"
+  gum_answers "Back"
+  run vrt_screen_peek
+  [ "$status" -eq 0 ]
+  [[ $output == *"1 session(s) have a malformed name and are not listed"* ]]
+  grep '^gum \[choose\]' "$FAKE_LOG_DIR/gum.log" | grep -qF '[--] [claude-1] [Back]'
+  [[ "$(backend_log)" != *"[peek]"* ]]
+}
+
+@test "覗く: 改行を含む名前は、別のセッションの選択肢に化けない" {
+  echo '{"sessions":[{"name":"x\nclaude-1"},{"name":"muse-1"}]}' >"$BATS_TEST_TMPDIR/status.json"
+  export FAKE_STATUS_JSON="$BATS_TEST_TMPDIR/status.json"
+  gum_answers "Back"
+  run vrt_screen_peek
+  [ "$status" -eq 0 ]
+  [[ $output == *"1 session(s) have a malformed name"* ]]
+  [[ "$(gum_log)" == *"[muse-1] [Back]"* ]]
+  [[ "$(gum_log)" != *"[claude-1]"* ]]
+  [[ "$(gum_log)" != *"[x]"* ]]
+}

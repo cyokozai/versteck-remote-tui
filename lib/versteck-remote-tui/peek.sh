@@ -10,8 +10,8 @@ vrt_screen_peek() {
     ((VRT_SESSION_REJECTED > 0)) || vrt_ui_say "No agent sessions are running."
     return 0
   fi
-  name=$(vrt_ui_choose --header="Choose a session to peek at (read-only)" -- "${VRT_SESSION_NAMES[@]}" "Back") || return 0
-  [[ $name != "Back" ]] || return 0
+  name=$(vrt_ui_choose --header="Choose a session to peek at (read-only)" -- "${VRT_SESSION_NAMES[@]}" "$VRT_CHOICE_BACK") || return 0
+  [[ $name != "$VRT_CHOICE_BACK" ]] || return 0
   vrt_valid_session_name "$name" || return 0
   while :; do
     out=$(vrt_backend peek "$name")

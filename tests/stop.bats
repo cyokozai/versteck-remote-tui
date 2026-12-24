@@ -181,3 +181,15 @@ EOF
   run vrt_screen_stop
   grep -qF 'gum [confirm] [--default=false] [--affirmative] [Yes] [--negative] [No] [--]' "$FAKE_LOG_DIR/gum.log"
 }
+
+# 選択肢の固定の項目と同じ名前は、一覧に出すと項目と区別できないので、形の合わない名前として扱う
+@test "Back という名前のセッションは一覧に出さず、弾いた件数に数える" {
+  echo '{"sessions":[{"name":"Back"},{"name":"claude-1"}]}' >"$BATS_TEST_TMPDIR/reserved.json"
+  export FAKE_STATUS_JSON="$BATS_TEST_TMPDIR/reserved.json"
+  gum_answers "Stop all" "yes"
+  run vrt_screen_stop
+  [ "$status" -eq 0 ]
+  [[ $output == *"1 session(s) have a malformed name and are not listed"* ]]
+  grep '^gum \[choose\]' "$FAKE_LOG_DIR/gum.log" | grep -qF '[--] [claude-1] [Stop all] [Back]'
+  [[ "$(gum_log)" == *"Stop all 2 agent session(s)?"*"(includes 1 with a malformed name)"* ]]
+}
