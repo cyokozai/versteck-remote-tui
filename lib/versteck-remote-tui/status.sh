@@ -32,10 +32,13 @@ vrt_format_status_text() {
   '
 }
 
-# status --json の JSON（標準入力）から、検査を通るセッション名だけを 1 行ずつ出す
+# status --json の JSON（標準入力）から、検査を通るセッション名だけを 1 行ずつ出す。
+# 制御文字（U+0000〜U+001F、U+007F）を含む名前は、行にする前に jq で落とす。下の read は行で区切り、
+# NUL を捨てるので、bash の検査に届くころには別の名前に分かれたり化けたりしている
 vrt_session_names() {
   local name
-  jq -r '.sessions | if type == "array" then .[] else empty end | .name? | strings' |
+  jq -r '.sessions | if type == "array" then .[] else empty end | .name? | strings
+         | select(explode | any(. < 32 or . == 127) | not)' |
     while IFS= read -r name; do
       if vrt_valid_session_name "$name"; then printf '%s\n' "$name"; fi
     done
