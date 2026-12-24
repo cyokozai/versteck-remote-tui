@@ -13,6 +13,10 @@ vrt_is_tty() {
   [[ -t 0 && -t 1 ]]
 }
 
+vrt_stdout_is_tty() {
+  [[ -t 1 ]]
+}
+
 vrt_usage() {
   cat <<'EOF'
 Usage: versteck-remote-tui [status | audit [--limit N] | version | help]
@@ -61,6 +65,10 @@ vrt_run_text() {
   case $sub in
     version)
       (($# == 0)) || { vrt_usage >&2; return 2; }
+      # ロゴは人が端末で呼んだときだけ。パイプと強制コマンドの経路は、スクリプトが読むので 1 行のまま
+      if [[ -z ${SSH_ORIGINAL_COMMAND:-} ]] && vrt_stdout_is_tty; then
+        vrt_logo
+      fi
       printf 'versteck-remote-tui %s (interface %s)\n' "$VRT_VERSION" "$VRT_INTERFACE_VERSION"
       ;;
     help | -h | --help)
