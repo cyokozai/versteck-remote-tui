@@ -118,14 +118,31 @@
 
 ### メニュー
 
-起動すると、上部に版・認証の方式・バックエンドのパスを出し、その下に 7 つの項目を並べます。認証の表示は 3 通りです。
+起動すると、上部にロゴと版・認証の方式・バックエンドのパスを出し、その下に 7 つの項目を並べます。認証の表示は 3 通りです。
 
 - `auth: A (SSH key only, sudoers)`
 - `auth: B (sudo password, refreshed every 60 s)`（60 は `VERSTECK_TUI_SUDO_REFRESH`）
 - `auth: no sudo`（`VERSTECK_TUI_SUDO=never`）
 
+ロゴは端末の幅で選びます。幅は `COLUMNS`、無ければ `tput cols` で調べ、どちらも取れなければ 80 とみなします。44 桁以上なら下の例の大きい版、44 桁より狭ければ次の小さい版です。色はロゴに付けていません（gum が見出しに当てる色はそのままです）。ほかの画面の録画にあるメニューの見出しには、まだロゴがありません。このページのロゴの行は録画を撮り直す前に手で足したものです。
+
+```text
+ /\
+/__\_______
+\\//ersteck
+ \/
+```
+
 ```text
 > versteck-remote-tui
+   /\
+  /  \
+ /    \
+/__/\__\__________________|_____________|___
+\##\/##/  .--. .--. .--. -+-  .--. .--. |  /
+ \####/   |--' |    `--.  |   |--' |    | /
+  \##/    |    |       |  |   |    |    | \
+   \/     `--' '    `--'  `-- `--' `--' |  \
 versteck-remote-tui 0.0.0-dev | auth: no sudo
 Backend: /src/tests/fixtures/fake-backend
 > Status
@@ -145,6 +162,14 @@ Backend: /src/tests/fixtures/fake-backend
 ```text
 > versteck-remote-tui
 Passwordless sudo is not available, so the sudo password is asked once.
+   /\
+  /  \
+ /    \
+/__/\__\__________________|_____________|___
+\##\/##/  .--. .--. .--. -+-  .--. .--. |  /
+ \####/   |--' |    `--.  |   |--' |    | /
+  \##/    |    |       |  |   |    |    | \
+   \/     `--' '    `--'  `-- `--' `--' |  \
 versteck-remote-tui 0.0.0-dev | auth: B (sudo password, refreshed every 60 s)
 Backend: /src/tests/fixtures/fake-backend
 > Status
@@ -160,6 +185,29 @@ Backend: /src/tests/fixtures/fake-backend
 ```
 
 録画: [menu-status.gif](screens/menu-status.gif)・[テキスト](screens/menu-status.txt)・[操作スクリプト](tapes/menu-status.tape)／認証 B: [auth-b.gif](screens/auth-b.gif)・[テキスト](screens/auth-b.txt)・[操作スクリプト](tapes/auth-b.tape)
+
+#### version の出力
+
+標準出力が端末のときは、同じ幅の決め方でロゴを出し、その下に版の 1 行を出します。
+
+```text
+$ versteck-remote-tui version
+   /\
+  /  \
+ /    \
+/__/\__\__________________|_____________|___
+\##\/##/  .--. .--. .--. -+-  .--. .--. |  /
+ \####/   |--' |    `--.  |   |--' |    | /
+  \##/    |    |       |  |   |    |    | \
+   \/     `--' '    `--'  `-- `--' `--' |  \
+versteck-remote-tui 0.0.0-dev (interface 1)
+```
+
+パイプ・リダイレクトと、SSH の強制コマンドの経路（`ssh host version`。`ssh -t` でも同じ）では、次の 1 行だけです。`status`・`help`・`audit` にはロゴを出しません。
+
+```text
+versteck-remote-tui 0.0.0-dev (interface 1)
+```
 
 ### 状態の一覧
 

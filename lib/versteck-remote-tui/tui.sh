@@ -40,8 +40,8 @@ vrt_ui_choose() {
 }
 
 vrt_menu_header() {
-  printf 'versteck-remote-tui %s | %s\nBackend: %s' \
-    "$VRT_VERSION" "$(vrt_auth_label)" "$(vrt_backend_path)"
+  printf '%s\nversteck-remote-tui %s | %s\nBackend: %s' \
+    "$(vrt_logo)" "$VRT_VERSION" "$(vrt_auth_label)" "$(vrt_backend_path)"
 }
 
 # 戻り値: 0「終了」・Esc / 130 メニューで Ctrl-C（gum の中断） / 1 メニューを出せずシェルへ降りられなかった
