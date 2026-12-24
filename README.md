@@ -72,7 +72,7 @@ versteck-remote-tui help             # 使い方
 
 admin は管理ユーザー `versteck-admin` で入ります。このユーザーは Ansible の入口でもあり、sudo にはパスワードが要ります。TUI は起動時に `sudo -k -n -- <バックエンド> interface-version` を試し、方式を決めます。`-k` で sudo の期限をその 1 回だけ無視するので、同じ端末で先に sudo を使っていても A と取り違えません。
 
-- **A**: `sudo -k -n` が通った場合です。versteck 側の sudoers で、バックエンドの決まった引数の形だけがパスワードなしになっています。鍵のログインだけで動きます。
+- **A**: `sudo -k -n` が通った場合です。versteck 側の sudoers で、バックエンドの決まった引数の形だけがパスワードなしになっています。鍵のログインだけで動きます。sudoers の例は引数の形を正規表現で固定するので、sudo.ws（従来の sudo）が要ります。Ubuntu 26.04 の既定の sudo-rs は正規表現を読めないため、A は使えず B になります。
 - **B**: A が通らなかった場合です。`sudo -v` でパスワードを 1 回だけ聞き、背景で `sudo -n -v` を 60 秒ごとに呼んで期限を延ばします。間隔は sudo の期限（`timestamp_timeout`）より短くしてください。TUI の終了（EXIT・INT・TERM）と「シェルへ降りる」で、この更新を止めます。TUI が SIGKILL のように後始末なしで消えたときも、背景の更新は次に期限を延ばす前に TUI がいないことを確かめて終わります。
 
 どちらの方式でも、バックエンドは `sudo -n` で呼びます。パスワードを聞くのは起動時の 1 回だけです。`sudo -v` に失敗したら理由を出し、シェルへ降ります。sudoers の例と、`stop *` のようなワイルドカードの危うさは [docs/interface.md](docs/interface.md) にあります。

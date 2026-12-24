@@ -20,6 +20,8 @@ versteck 側の実装は、この文書と `tests/fixtures/fake-backend`（テ�
 | 4 | 取得できない（下回りの失敗） | 「情報を取得できませんでした」 |
 | その他 | 予期しない失敗として扱う | 「予期しない失敗（終了コード N）」 |
 
+`stop --all` で止めるエージェントのセッションが 0 件のときは、「対象が無い」（3）にはせず、0 を返します。
+
 TUI のテキストの呼び出し（`status` / `audit`）は、バックエンドの 3 と 4 をそのまま返し、それ以外の失敗を 1 にして返します。バックエンドの 2 は呼び出した人の誤りではないので、TUI 自身の「使い方の誤り」の 2 とは分けています。
 
 ### 出力
@@ -61,7 +63,7 @@ JSON のオブジェクトを 1 つ出します。
 {
   "host": "example-vm",
   "generated_at": "2026-11-27T01:02:03Z",
-  "human_entrance": {"state": "active", "detail": "sshd running"},
+  "human_entrance": {"state": "active", "detail": "entrance service running"},
   "tailscale": {"state": "connected", "detail": "logged in"},
   "disks": [
     {"mount": "/", "used_percent": 42},
@@ -77,7 +79,7 @@ JSON のオブジェクトを 1 つ出します。
 |---|---|---|
 | `host` | 文字列 | 画面に出すホスト名 |
 | `generated_at` | 文字列（ISO 8601） | この JSON を作った時刻 |
-| `human_entrance.state` | `active` / `inactive` / `failed` / `unknown` | 人の入口（admin が入る経路）の状態 |
+| `human_entrance.state` | `active` / `inactive` / `failed` / `unknown` | 人の入口（admin が入る経路）を担うサービスの状態 |
 | `human_entrance.detail` | 文字列 | 補足の 1 行（空でもよい） |
 | `tailscale.state` | `connected` / `disconnected` / `unknown` | Tailscale の状態 |
 | `tailscale.detail` | 文字列 | 補足の 1 行（空でもよい） |
@@ -87,6 +89,7 @@ JSON のオブジェクトを 1 つ出します。
 | `sessions[].agent` | 文字列 | エージェントの種類 |
 | `sessions[].started_at` | 文字列（ISO 8601） | 始まった時刻 |
 
+- `human_entrance` は、人の入口を担うサービスの状態です。どのサービスを見るかは versteck 側が決めます（versteck 側の受け口、つまりバックエンドの実装の検証で確かめた形です）。
 - 一部を取れなかったときは、終了コード 4 で失敗させるより、その項目を `unknown` にするか省いて 0 で返すほうを勧めます。TUI は欠けた項目と決まった値以外の `state` を「不明」と出します。
 - 動いているセッションが無いときは `"sessions": []` にします（省くと TUI は「不明」と出します）。
 
@@ -101,7 +104,8 @@ JSON のオブジェクトを 1 つ出します。
 - エージェントのセッションだけを止めます。**人の入口は止めません。**
 - `stop --all` は、動いているエージェントのセッションをすべて止めます。
 - 止めた結果の短い説明を標準出力に出してかまいません（TUI はそのまま見せます）。
-- セッションが無ければ終了コード 3 で終わります。
+- `stop <session>` で指定したセッションが無ければ、終了コード 3 で終わります。
+- `stop --all` で止めるエージェントのセッションが 0 件のときは、何もせず成功とし、終了コード 0 で終わります。
 
 ### `audit --json [--limit N]`
 
@@ -135,7 +139,7 @@ TUI は起動時に `sudo -k -n -- <バックエンド> interface-version` を�
 
 判定に `-k` を付けるのは、sudo の期限（タイムスタンプ）をその 1 回だけ無視するためです。同じ端末で先に sudo を使っていると、`-k` が無ければ期限のおかげで `sudo -n` が通り、A と取り違えます。そうなると背景の更新が始まらず、期限が切れた後の呼び出しがすべて失敗します。`-k` をコマンドと一緒に付けても、残っている期限は消えません。
 
-- この `-k` の動きは sudo（1.9 系）の説明書きに沿ったものです。sudo-rs で `-k` をコマンドと一緒に付けたときの動きは確かめていません。sudo-rs を使う環境では、期限を残した端末から起動して、A と B を正しく判定するかを実機で確かめてください。
+- この `-k` の動きは sudo（1.9 系）の説明書きに沿ったものです。Ubuntu 26.04 の sudo-rs でも `sudo -k -n` が残っている期限を無視することを、versteck 側の受け口の検証で確かめました。
 
 | 方式 | 条件 | 動き |
 |---|---|---|
@@ -145,6 +149,12 @@ TUI は起動時に `sudo -k -n -- <バックエンド> interface-version` を�
 `VERSTECK_TUI_SUDO=never` を設定すると sudo を付けずに直接呼びます（テストと、root で動かすとき用）。
 
 ### A の方式で versteck 側が書く sudoers の例
+
+**この例には sudo.ws（従来の sudo）が要ります。** Ubuntu 26.04 の既定の sudo は sudo-rs で、sudoers の正規表現を読めません。26.04 の既定のままではこの例を置けないので、A は使えず B になります。versteck 側の受け口の検証で確かめたのは次のことです。
+
+- sudo-rs 0.2.13 では、`visudo-rs` が「regular expressions are not supported」と出します。
+- sudo.ws に切り替えると、正規表現を読めます。
+- versteck 側の受け口は、正規表現を読めないときは sudoers を置きません。TUI は B（起動時にパスワードを 1 回聞く方式）で動きます。
 
 `versteck-admin` が、バックエンドの決まった引数の形だけをパスワードなしで実行できるようにします。ファイルは versteck 側が置き、置く前に `visudo -cf <ファイル>` で検査してください。
 
@@ -157,7 +167,7 @@ Cmnd_Alias VERSTECK_TUI_FIXED = \
     /usr/local/sbin/versteck-ctl audit --json --limit 200, \
     /usr/local/sbin/versteck-ctl stop --all
 
-# 引数に変わる部分があるもの。sudo 1.9.10 以降の正規表現の書き方（^ で始まり $ で終わる）
+# 引数に変わる部分があるもの。sudo.ws 1.9.10 以降の正規表現の書き方（^ で始まり $ で終わる）。sudo-rs は読めない
 Cmnd_Alias VERSTECK_TUI_ARGS = \
     /usr/local/sbin/versteck-ctl ^peek [A-Za-z0-9][A-Za-z0-9._-]{0,63}$, \
     /usr/local/sbin/versteck-ctl ^stop [A-Za-z0-9][A-Za-z0-9._-]{0,63}$, \
@@ -166,9 +176,9 @@ Cmnd_Alias VERSTECK_TUI_ARGS = \
 versteck-admin ALL=(root) NOPASSWD: VERSTECK_TUI_FIXED, VERSTECK_TUI_ARGS
 ```
 
-**ワイルドカードの危うさ。** `versteck-ctl stop *` のように書くと、`*` は空白を含むどんな文字列にも当たります。`stop --all`、`stop a b c`、`stop --force x` のような、TUI が渡さない形もパスワードなしで通ってしまいます。`peek *` も同じです。引数が変わる部分は、上のように正規表現で形を固定してください。
+**ワイルドカードの危うさ。** `versteck-ctl stop *` のように書くと、`*` は空白を含むどんな文字列にも当たります。`stop --all`、`stop a b c`、`stop --force x` のような、TUI が渡さない形もパスワードなしで通ってしまいます。`peek *` も同じです。引数が変わる部分は、上のように正規表現で形を固定してください。sudo-rs の `*` も余分な引数を通すので、正規表現の代わりにはしないでください。
 
-- 正規表現の書き方は sudo 1.9.10 以降のものです。使っている sudo の実装と版（Ubuntu では sudo-rs が既定になっている版があります）がこの書き方を受け付けるかを、`visudo -cf` と実機で確かめてください。
+- 正規表現の書き方は sudo.ws 1.9.10 以降のものです。使っている sudo の実装と版がこの書き方を受け付けるかを、`visudo -cf` と実機で確かめてください。
 - 正規表現が使えないなどで、一部の行を NOPASSWD にできない場合は、A を使わず全体を B にしてください。つまり NOPASSWD の行を 1 つも置きません。一部だけを NOPASSWD にすると、TUI は `interface-version` が通るので A と判定し、パスワードを聞きません。その結果、NOPASSWD から外した操作は sudo に断られて失敗します。TUI は sudo の拒否（終了コード 1）とバックエンドの失敗（同じく 1）を区別できないので、A から B へ自動では切り替えません。
 - 正規表現で形を固定しても、バックエンドの側でもセッション名を検査してください（二重の守り）。
 
