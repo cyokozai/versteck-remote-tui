@@ -28,10 +28,10 @@ vrt_screen_stop() {
     vrt_ui_say "No agent sessions are running."
   fi
   # 一覧に出せる名前が 0 件でも、status が取れていれば「すべて止める」は選べる
-  choice=$(vrt_ui_choose --header="Choose a session to stop" -- "${VRT_SESSION_NAMES[@]}" "Stop all" "Back") || return 0
+  choice=$(vrt_ui_choose --header="Choose a session to stop" -- "${VRT_SESSION_NAMES[@]}" "$VRT_CHOICE_STOP_ALL" "$VRT_CHOICE_BACK") || return 0
   case $choice in
-    "Back") return 0 ;;
-    "Stop all")
+    "$VRT_CHOICE_BACK") return 0 ;;
+    "$VRT_CHOICE_STOP_ALL")
       if ! vrt_ui_confirm "$VRT_STOP_NOTICE
 
 $(vrt_stop_all_question)"; then

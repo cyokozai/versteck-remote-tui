@@ -214,6 +214,8 @@ Status
 
 セッションを選び、その画面の文字を pager で見せます。読み取り専用で、tmux attach はしません。q で閉じると `Reload` / `Back` を選びます。
 
+`Back` という名前のセッションは選択肢の `Back` と区別できないので、覗く画面でも止める画面でも、形の合わない名前として扱います（一覧に出さず、件数だけを示します。`Stop all` の対象には残ります）。
+
 ```text
 > versteck-remote-tui
 Choose a session to peek at (read-only)

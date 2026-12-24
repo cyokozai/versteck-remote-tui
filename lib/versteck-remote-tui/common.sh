@@ -5,6 +5,12 @@ VRT_DEFAULT_BACKEND=/usr/local/sbin/versteck-ctl
 # docs/interface.md の「セッション名」と同じ形。先頭は英数字（--all などの引数と紛れないように）
 VRT_SESSION_RE='^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$'
 
+# セッション名と同じ並びに出す、選択肢の固定の項目。gum choose は選んだ文字だけを返すので、
+# 同じ名前のセッションは項目と区別できない。そのため形の合わない名前として扱う（完全一致）
+VRT_CHOICE_BACK="Back"
+VRT_CHOICE_STOP_ALL="Stop all"
+VRT_RESERVED_NAMES=("$VRT_CHOICE_BACK" "$VRT_CHOICE_STOP_ALL")
+
 vrt_backend_path() {
   printf '%s\n' "${VERSTECK_TUI_BACKEND:-$VRT_DEFAULT_BACKEND}"
 }
@@ -25,6 +31,10 @@ vrt_join() {
 }
 
 vrt_valid_session_name() {
+  local reserved
+  for reserved in "${VRT_RESERVED_NAMES[@]}"; do
+    [[ $1 != "$reserved" ]] || return 1
+  done
   [[ $1 =~ $VRT_SESSION_RE ]]
 }
 

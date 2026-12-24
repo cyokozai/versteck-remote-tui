@@ -21,3 +21,11 @@ setup() {
     if vrt_valid_session_name "$n"; then echo "通ってしまった: $n"; return 1; fi
   done
 }
+
+@test "選択肢の固定の項目と同じ名前は通らない（完全一致のときだけ）" {
+  if vrt_valid_session_name "Back"; then echo "通ってしまった: Back"; return 1; fi
+  local n
+  for n in back BACK Backup Back-1 Stop; do
+    vrt_valid_session_name "$n" || { echo "通らなかった: $n"; return 1; }
+  done
+}
