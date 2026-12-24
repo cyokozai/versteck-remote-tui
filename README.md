@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/logo/versteck-word-clear-ondark.svg">
+  <img src="docs/assets/logo/versteck-word-clear.svg" alt="versteck" width="600">
+</picture>
+
 # versteck-remote-tui
 
 versteck の VM に admin（人間の管理者）が SSH で入ったときに使う TUI です。エージェントのセッションの様子を見て、必要なら止め、監査ログを読み、止め方の手順を確かめます。

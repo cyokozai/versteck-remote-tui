@@ -46,6 +46,9 @@ install:
 	install -m 0755 bin/$(NAME) "$(DESTDIR)$(PREFIX)/bin/$(NAME)"
 	install -m 0644 lib/$(NAME)/*.sh "$(DESTDIR)$(PREFIX)/lib/$(NAME)/"
 	install -m 0644 README.md LICENSE docs/*.md "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/"
+	# README の頭のロゴは相対パスで参照しているので、同じ相対パスに置く
+	install -d "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/docs/assets/logo"
+	install -m 0644 docs/assets/logo/versteck-word-clear.svg docs/assets/logo/versteck-word-clear-ondark.svg "$(DESTDIR)$(PREFIX)/share/doc/$(NAME)/docs/assets/logo/"
 
 # make dist VERSION=1.2.3 → dist/versteck-remote-tui-v1.2.3.tar.gz と dist/SHA256SUMS
 dist:
